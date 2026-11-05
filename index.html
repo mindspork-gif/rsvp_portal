@@ -164,6 +164,14 @@
         <textarea id="r-allergies" placeholder="If none, no entry required"></textarea>
       </div>
 
+      <hr class="divider">
+
+      <div class="field">
+        <label class="field-label">Email address<span class="note">optional — for confirmation email</span></label>
+        <input type="text" id="r-email" placeholder="your@email.com" autocomplete="email" inputmode="email" />
+        <p class="either-hint" style="margin-top:6px">If provided, you will receive a confirmation email after submitting.</p>
+      </div>
+
       <button class="btn" id="rsvp-btn" onclick="doRsvp()">Submit RSVP</button>
       <div class="result" id="rsvp-result">
         <div class="result-title" id="rsvp-result-title"></div>
@@ -298,6 +306,7 @@
       var ipname    = document.getElementById('r-ipname').value.trim();
       var prior     = document.getElementById('r-prior').value;
       var allergies = document.getElementById('r-allergies').value.trim();
+      var email     = document.getElementById('r-email').value.trim();
       var volunteer = getVolunteerSelections();
 
       if (!fname && !bname) {
@@ -325,7 +334,8 @@
         ipname: ipname,
         prior_attendee: prior,
         volunteer: volunteer,
-        allergies: allergies
+        allergies: allergies,
+        email: email
       });
 
       fetch(url)
@@ -333,10 +343,12 @@
         .then(function(data) {
           setLoading('rsvp-btn', false);
           if (data.success) {
+            var msg = data.message;
+            if (email) msg += ' A confirmation has been sent to ' + email + '.';
             showResult('rsvp-result', 'rsvp-result-title', 'rsvp-result-body',
               prior === 'no' ? 'warn' : 'ok',
               prior === 'no' ? 'Pending' : 'Confirmed',
-              data.message);
+              msg);
             document.getElementById('rsvp-btn').disabled = true;
           } else {
             showResult('rsvp-result', 'rsvp-result-title', 'rsvp-result-body',
@@ -350,7 +362,8 @@
         });
     }
 
-    document.getElementById('l-pin').addEventListener('keydown', function(e) {
+    var lpin = document.getElementById('l-pin');
+    if (lpin) lpin.addEventListener('keydown', function(e) {
       if (e.key === 'Enter') doLookup();
     });
   </script>
