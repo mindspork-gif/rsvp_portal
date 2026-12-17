@@ -344,10 +344,11 @@
           setLoading('rsvp-btn', false);
           if (data.success) {
             var msg = data.message;
+            if (prior === 'no') msg += ' Please tell check-in when you visit that you have not attended before.';
             if (email) msg += ' A confirmation has been sent to ' + email + '.';
             showResult('rsvp-result', 'rsvp-result-title', 'rsvp-result-body',
-              prior === 'no' ? 'warn' : 'ok',
-              prior === 'no' ? 'Pending' : 'Confirmed',
+              'ok',
+              'Confirmed',
               msg);
             document.getElementById('rsvp-btn').disabled = true;
           } else {
