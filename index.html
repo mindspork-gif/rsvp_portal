@@ -99,13 +99,8 @@
   <header>
     <div class="logo-line">Member Portal</div>
     <h1>RSVP <span>System</span></h1>
-    <p class="subtitle">Event registration and status lookup</p>
+    <p class="subtitle">Event registration</p>
   </header>
-
-  <div class="tabs">
-    <button class="tab-btn active" id="tab-rsvp" onclick="switchTab('rsvp')">Submit RSVP</button>
-    <button class="tab-btn tab-disabled" id="tab-lookup" title="Coming soon">Check Status</button>
-  </div>
 
   <div class="card">
 
@@ -179,14 +174,6 @@
       </div>
     </div>
 
-    <div id="panel-lookup" class="panel">
-      <div class="coming-soon">
-        <div class="coming-soon-icon">&#9881;</div>
-        <div class="coming-soon-title">Coming Soon</div>
-        <p class="coming-soon-body">Check RSVP and PIN functions are currently in development and will be released later.</p>
-      </div>
-    </div>
-
   </div>
 
   <footer>No data is modified via this portal</footer>
@@ -197,12 +184,6 @@
 
     var priorAttendee = '';
 
-    function switchTab(tab) {
-      document.getElementById('tab-rsvp').classList.toggle('active', tab === 'rsvp');
-      document.getElementById('tab-lookup').classList.toggle('active', tab === 'lookup');
-      document.getElementById('panel-rsvp').classList.toggle('active', tab === 'rsvp');
-      document.getElementById('panel-lookup').classList.toggle('active', tab === 'lookup');
-    }
 
     function selectToggle(val) {
       priorAttendee = val;
@@ -247,58 +228,6 @@
       return url + parts.join('&');
     }
 
-    function doLookup() {
-      var fname = document.getElementById('l-fname').value.trim();
-      var bname = document.getElementById('l-bname').value.trim();
-      var pin   = document.getElementById('l-pin').value.trim();
-
-      if ((!fname && !bname) || !pin) {
-        showResult('lookup-result', 'lookup-result-title', 'lookup-result-body',
-          'error', 'Input required', 'Please enter your fetname or facename, and your PIN.');
-        return;
-      }
-
-      setLoading('lookup-btn', true);
-      document.getElementById('lookup-volunteer').style.display = 'none';
-
-      var url = buildUrl({ action: 'lookup', fname: fname, bname: bname, pin: pin });
-
-      fetch(url)
-        .then(function(res) { return res.json(); })
-        .then(function(data) {
-          setLoading('lookup-btn', false);
-          if (!data.success) {
-            showResult('lookup-result', 'lookup-result-title', 'lookup-result-body',
-              'error', 'Not found', data.message);
-            return;
-          }
-          if (data.status === 'confirmed') {
-            showResult('lookup-result', 'lookup-result-title', 'lookup-result-body',
-              'ok', 'Confirmed', data.message);
-            if (data.volunteer) {
-              var vEl = document.getElementById('lookup-volunteer');
-              vEl.style.display = 'block';
-              var shifts = data.volunteer.split(',').map(function(s) { return s.trim(); }).filter(Boolean);
-              vEl.innerHTML = '<div>Volunteer shifts selected:</div>' +
-                shifts.map(function(s) { return '<span>&#8594; ' + s + '</span>'; }).join('');
-            }
-          } else if (data.status === 'pending') {
-            showResult('lookup-result', 'lookup-result-title', 'lookup-result-body',
-              'warn', 'Pending', data.message);
-          } else if (data.status === 'not_rsvpd') {
-            showResult('lookup-result', 'lookup-result-title', 'lookup-result-body',
-              'warn', 'Not RSVPd', data.message);
-          } else {
-            showResult('lookup-result', 'lookup-result-title', 'lookup-result-body',
-              'error', 'Notice', data.message);
-          }
-        })
-        .catch(function(err) {
-          setLoading('lookup-btn', false);
-          showResult('lookup-result', 'lookup-result-title', 'lookup-result-body',
-            'error', 'Error', 'Could not reach the server. Please try again.');
-        });
-    }
 
     function doRsvp() {
       var fname     = document.getElementById('r-fname').value.trim();
@@ -343,9 +272,9 @@
         .then(function(data) {
           setLoading('rsvp-btn', false);
           if (data.success) {
-            var msg = data.message;
-            if (prior === 'no') msg += ' Please tell check-in when you visit that you have not attended before.';
-            if (email) msg += ' A confirmation has been sent to ' + email + '.';
+            var msg = 'Your event RSVP is confirmed.';
+            if (prior === 'no') msg += ' When you arrive, head to the table directly opposite the door you arrive through to check in.';
+            if (email) msg += ' A confirmation has been sent to the email you provided. The message will come from rojoverdeengineeringanddesign@gmail.com.';
             showResult('rsvp-result', 'rsvp-result-title', 'rsvp-result-body',
               'ok',
               'Confirmed',
@@ -363,10 +292,6 @@
         });
     }
 
-    var lpin = document.getElementById('l-pin');
-    if (lpin) lpin.addEventListener('keydown', function(e) {
-      if (e.key === 'Enter') doLookup();
-    });
   </script>
 </body>
 </html>
