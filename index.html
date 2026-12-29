@@ -79,7 +79,7 @@
     .result.ok    .result-title { color: #15803d; }
     .result.warn  .result-title { color: #b45309; }
     .result.error .result-title { color: #b91c1c; }
-    .result-body { color: #1a1a18; font-size: 16px; }
+    .result-body { color: #1a1a18; font-size: 16px; white-space: pre-line; }
 
     .volunteer-list { margin-top: 12px; padding-top: 12px; border-top: 1px solid #e0ded8; font-size: 15px; color: #2563eb; font-weight: 500; }
     .volunteer-list span { display: block; margin-top: 4px; }
@@ -273,8 +273,8 @@
           setLoading('rsvp-btn', false);
           if (data.success) {
             var msg = 'Your event RSVP is confirmed.';
-            if (prior === 'no') msg += ' When you arrive, head to the table directly opposite the door you arrive through to check in.';
-            if (email) msg += ' A confirmation has been sent to the email you provided. The message will come from rojoverdeengineeringanddesign@gmail.com.';
+            if (prior === 'no') msg += ' When you arrive, please proceed to the table ahead of you near the opposite wall for check-in and introductions.';
+            if (email) msg += '\n\n' + 'A confirmation has been sent to the email you provided. The message will come from rojoverdeengineeringanddesign@gmail.com.';
             showResult('rsvp-result', 'rsvp-result-title', 'rsvp-result-body',
               'ok',
               'Confirmed',
