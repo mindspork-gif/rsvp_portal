@@ -274,7 +274,11 @@
           if (data.success) {
             var msg = 'Your event RSVP is confirmed.';
             if (prior === 'no') msg += ' When you arrive, please proceed to the table ahead of you near the opposite wall for check-in and introductions.';
-            if (email) msg += '\n\n' + 'A confirmation has been sent to the email you provided. The message will come from rojoverdeengineeringanddesign@gmail.com.';
+            if (email && data.emailSent === false) {
+              msg += '\n\n' + 'We were unable to send a confirmation email to the address you provided. Your RSVP has still been recorded.';
+            } else if (email) {
+              msg += '\n\n' + 'A confirmation has been sent to the email you provided. The message will come from rojoverdeengineeringanddesign@gmail.com.';
+            }
             showResult('rsvp-result', 'rsvp-result-title', 'rsvp-result-body',
               'ok',
               'Confirmed',
